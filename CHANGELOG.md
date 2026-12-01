@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.14.3 (2026-12-01)
+
+- Changelog wording tidied for an earlier entry. No change to behaviour.
+
 ## 0.14.2 (2026-11-19)
 
 ### Fixed
@@ -132,7 +136,7 @@ carries verifiable integrity evidence.
 - **fix: publication is gated on `--verify-files` immediately before the upload**, which is irreversible, in addition to the post-publish registry check.
 - **fix: the README session loop no longer demonstrates the bug this release exists to prevent.** It looped on `next_question() is not None`; it now loops on `status()`, with a table of the four states that loop conflated.
 - **fix: ruff's rule selection is pinned** (`ruff>=0.6.0,<0.17` plus an explicit `[tool.ruff.lint] select`). CI installed ruff unpinned, so 0.16.0's wider default turned the lint gate red on 61 errors — before pytest ran at all. Mirrors aethis-cli#90. CI also now lints `examples/`, which it had never covered.
-- **fix: captured OpenAPI `examples` are stripped, and a test guards the fixtures.** The engine's `caller_ref` example named a real pilot firm, which a verbatim capture committed to this public repo. `examples` carry no structural information and validation ignores them, so they are no longer captured; a standing test fails on any internal tenant name or immigration term in `tests/fixtures/`.
+- **fix: captured OpenAPI `examples` are stripped, and a test guards the fixtures.** The engine's `caller_ref` example named a real tenant, which a verbatim capture committed to this public repo. `examples` carry no structural information and validation ignores them, so they are no longer captured; a standing test fails on any internal tenant name or internal domain term in `tests/fixtures/`.
 - **fix: the wheel is now byte-reproducible.** Three builds of the same clean tree produced three different digest pairs, so the tuple's "which commit produced these bytes" leg was an attestation nobody could re-derive. `SOURCE_DATE_EPOCH` is now set from the commit timestamp in both build workflows, a CI step rebuilds the wheel and fails if the digest moves, and the tuple records precisely what is verifiable — the **sdist is still not reproducible** (setuptools varies the archive), and says so rather than implying otherwise.
 - **test: the two invariants that no ordinary test could reach are now covered.** `is_terminal`'s blocking-error clause and `SessionStatus.is_complete`'s `not blocked` clause are each masked by the parse validator and the constructor invariant respectively — so deleting either left the suite green while removing the last guard on a bypass route. Both are now exercised through `model_construct` / `object.__setattr__` / `dataclasses.replace`, and verified to fail when the clause is removed.
 
