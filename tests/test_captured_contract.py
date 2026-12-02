@@ -16,6 +16,7 @@ turns the whole mocked suite into a test of a shape that no longer exists.
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 from typing import Any
 
@@ -173,49 +174,63 @@ class TestFixturesAreCommittedAsCapturedJson:
             assert isinstance(json.dumps(load_fixture(name)), str)
 
 
-class TestFixturesCarryNoInternalIdentifiers:
+class TestFixturesNameOnlyPublicShowcases:
     """This is a public repo; a committed fixture is published content.
 
-    The engine's OpenAPI `caller_ref` example named a real pilot firm, and
+    The engine's OpenAPI `caller_ref` example once named a real caller, and
     capturing the schema verbatim carried that name into a public repo. The
     capture script now drops `examples` (they are illustrative, carry no
-    structural information, and validation ignores them); this test is the
-    standing guard, because the next leak will not be in the field we already
-    fixed.
+    structural information, and validation ignores them). This test is the
+    standing guard, stated as an allowlist: a captured fixture may name only
+    the public showcase rulesets below, and any `caller_ref` it carries must be
+    synthetic. It lists what is allowed, never what is forbidden.
     """
 
-    # Pilot firm slugs and internal tenant names that must never be committed
-    # here. Names only — no other detail — since this file is public too.
-    FORBIDDEN = ("edgewater", "grabbit", "testfirm1", "immi-staging", "okbackend")
+    SHOWCASE_SLUGS = frozenset({"aethis/construction-all-risks", "aethis/uk-fsm"})
+    SHOWCASE_RULESET_IDS = frozenset({"construction-all-risks:20260412-gold"})
+    SYNTHETIC_CALLERS = frozenset({"test-caller", "example-caller"})
 
-    # Immigration content executes internal-only and must never appear in a
-    # public fixture (`.claude/rules/immigration-internal-only.md`).
-    FORBIDDEN_DOMAINS = ("form-an", "form_an", "naturalisation", "uk-naturalisation")
+    _SLUG = re.compile(r"\baethis/[a-z0-9][a-z0-9-]*")
+    _ID_KEYS = ("ruleset_id", "rulebook_id", "slug")
 
     def _fixture_text(self) -> list[tuple[str, str]]:
         root = Path(__file__).parent / "fixtures"
         return [
-            (str(path.relative_to(root)), path.read_text(encoding="utf-8").lower())
+            (str(path.relative_to(root)), path.read_text(encoding="utf-8"))
             for path in sorted(root.rglob("*.json"))
         ]
 
-    def test_no_internal_tenant_names(self) -> None:
+    def test_only_showcase_slugs_are_named(self) -> None:
+        allowed = self.SHOWCASE_SLUGS | self.SHOWCASE_RULESET_IDS
         hits = [
             f"{name}: {token}"
             for name, text in self._fixture_text()
-            for token in self.FORBIDDEN
-            if token in text
+            for token in self._SLUG.findall(text)
+            if token not in allowed
         ]
-        assert hits == [], f"internal identifiers in committed public fixtures: {hits}"
+        assert hits == [], f"fixtures name something other than a public showcase: {hits}"
 
-    def test_no_immigration_content(self) -> None:
+    def test_identifier_fields_hold_only_showcase_values(self) -> None:
+        allowed = self.SHOWCASE_SLUGS | self.SHOWCASE_RULESET_IDS
+        key_pattern = "|".join(self._ID_KEYS)
+        field = re.compile(rf'"(?:{key_pattern})"\s*:\s*"([^"]*)"')
         hits = [
-            f"{name}: {token}"
+            f"{name}: {value}"
             for name, text in self._fixture_text()
-            for token in self.FORBIDDEN_DOMAINS
-            if token in text
+            for value in field.findall(text)
+            if value not in allowed
         ]
-        assert hits == [], f"immigration content in committed public fixtures: {hits}"
+        assert hits == [], f"identifier fields hold non-showcase values: {hits}"
+
+    def test_caller_refs_are_synthetic(self) -> None:
+        field = re.compile(r'"caller_ref"\s*:\s*"([^"]*)"')
+        hits = [
+            f"{name}: {value}"
+            for name, text in self._fixture_text()
+            for value in field.findall(text)
+            if value not in self.SYNTHETIC_CALLERS
+        ]
+        assert hits == [], f"fixtures carry a non-synthetic caller_ref: {hits}"
 
     def test_examples_are_stripped_from_captured_schemas(self) -> None:
         """`examples` is authored prose — the vector the firm name arrived on."""

@@ -458,7 +458,7 @@
         },
         "source": {
           "default": "",
-          "description": "Citation for the note \u2014 typically a Home Office guidance page title, a statute reference, or a URL drawn from the ruleset's provenance pack.",
+          "description": "Citation for the note \u2014 typically a guidance page title, a statute reference, or a URL drawn from the ruleset's provenance pack.",
           "title": "Source",
           "type": "string"
         }

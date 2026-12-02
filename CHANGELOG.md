@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.14.4 (2026-12-02)
+
+- Test and fixture wording only: examples now use generic content, and the captured-fixture check is an allowlist of the public showcase rulesets and synthetic callers rather than a list of excluded names. No change to behaviour.
+
 ## 0.14.3 (2026-12-01)
 
 - Changelog wording tidied for an earlier entry. No change to behaviour.
