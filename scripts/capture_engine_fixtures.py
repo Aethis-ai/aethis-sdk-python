@@ -46,8 +46,7 @@ FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"
 WIRE = FIXTURES / "wire"
 
 DEFAULT_BASE_URL = "https://staging.api.aethis.ai"
-# A public, domain-agnostic showcase ruleset. Never an immigration ruleset —
-# those execute on the internal engine only.
+# A public, domain-agnostic showcase ruleset.
 DEFAULT_RULESET = "aethis/construction-all-risks"
 
 # Component schemas the SDK's models mirror one-for-one. Everything these
@@ -105,9 +104,8 @@ def _strip_examples(node: Any) -> Any:
 
     OpenAPI ``examples`` are illustrative only — they carry no structural
     information and JSON-Schema validation ignores them — but they are authored
-    prose, so they can carry internal identifiers. The engine's `caller_ref`
-    example named a real pilot firm, which then landed in a committed fixture in
-    a public repo. Nothing here needs them, so they do not get captured.
+    prose, so they can carry identifiers that do not belong in a public repo.
+    An earlier `caller_ref` example did, and landed in a committed fixture. Nothing here needs them, so they do not get captured.
     """
     if isinstance(node, dict):
         return {key: _strip_examples(value) for key, value in node.items() if key != "examples"}

@@ -458,7 +458,7 @@
         },
         "source": {
           "default": "",
-          "description": "Citation for the note \u2014 typically a Home Office guidance page title, a statute reference, or a URL drawn from the ruleset's provenance pack.",
+          "description": "Citation for the note \u2014 typically a guidance page title, a statute reference, or a URL drawn from the ruleset's provenance pack.",
           "title": "Source",
           "type": "string"
         }
@@ -699,7 +699,7 @@
           "title": "Source Date"
         },
         "source_id": {
-          "description": "Stable opaque identifier of this reference within its published ruleset version (the authoring citation key, e.g. 'BNA1981#Schedule1/P1.1').",
+          "description": "Stable opaque identifier of this reference within its published ruleset version (the authoring citation key, e.g. 'ACT2000#Schedule1/P1.1').",
           "title": "Source Id",
           "type": "string"
         },

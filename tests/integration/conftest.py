@@ -25,8 +25,7 @@ import pytest
 
 from tests.integration._auth import KeyMinter, MintedKey, StagingConfig
 
-# Public showcase rulesets used across the lane — never immigration / Form AN
-# content (that executes internal-only; see immigration-internal-only rule).
+# Public showcase rulesets used across the lane.
 SHOWCASE_SLUG = "aethis/construction-all-risks"
 SHOWCASE_RULESET_ID = os.environ.get("AETHIS_SHOWCASE_RULESET_ID", "construction-all-risks:20260412-gold")
 

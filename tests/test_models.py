@@ -170,14 +170,14 @@ class TestNextQuestionNotes:
         payload = {
             "decision": "undetermined",
             "next_question": {
-                "field_id": "life_uk.passed",
-                "question": "Have you passed the Life in the UK test?",
+                "field_id": "income.verified",
+                "question": "Have you provided proof of income?",
                 "weight": 3,
                 "notes": [
                     {
-                        "note_text": "Required unless exempt on grounds of age or long residence.",
-                        "source": "Nationality: naturalisation (Home Office guidance)",
-                        "metadata": {"type": "why", "section": "life_uk"},
+                        "note_text": "Required unless exempt on grounds of age or long service.",
+                        "source": "Lending policy: affordability (policy guidance)",
+                        "metadata": {"type": "why", "section": "income"},
                     }
                 ],
             },
@@ -189,7 +189,7 @@ class TestNextQuestionNotes:
         note = resp.next_question.notes[0]
         assert isinstance(note, FieldNote)
         assert note.note_text.startswith("Required unless exempt")
-        assert note.source.startswith("Nationality")
+        assert note.source.startswith("Lending policy")
         assert note.metadata["type"] == "why"
 
     def test_notes_default_empty_when_absent(self):
