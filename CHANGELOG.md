@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.14.5 (2026-12-02)
+
+- Changelog wording only. No change to behaviour.
+
 ## 0.14.4 (2026-12-02)
 
 - Test and fixture wording only: examples now use generic content, and the captured-fixture check is an allowlist of the public showcase rulesets and synthetic callers rather than a list of excluded names. No change to behaviour.
@@ -35,7 +39,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Pending human review on decisions (aethis-core#628, #649). `DecideResponse`
+- Pending human review on decisions. `DecideResponse`
   now carries typed `pending_reviews` (`PendingReview`), `undetermined_reason`
   (a plain string, so reasons added later still parse) and
   `decision_content_identity`, the wire `content_identity` token that qualifies
@@ -57,7 +61,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Added
 
-- Typed recovery support for asynchronous ruleset generation (aethis-core#481):
+- Typed recovery support for asynchronous ruleset generation:
   `Aethis.get_generation_status()` / `AsyncAethis.get_generation_status()` now
   return `GenerationStatusResponse`, including structured job progress,
   worker-heartbeat, lease/deadline, test, and terminal-failure telemetry.
@@ -79,7 +83,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - **`SchemaField` reads the two authored metadata properties the engine now
-  publishes** (aethis-core#449; workspace epic aethis-workspace#1067).
+  publishes**.
   `enum_labels` — an optional `{member slug: display label}` map — and
   `canonical_field` — the author's pairing between an eligibility field key
   and the consumer's canonical storage key — are carried on every field of
@@ -97,14 +101,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ## 0.11.0 (2026-07-26)
 
 Makes the SDK a safe, immutable release component for the public developer
-release (epic aethis-workspace#643, P9 / aethis-sdk-python#29). Three classes of
+release (aethis-sdk-python#29). Three classes of
 "looks fine, isn't" are closed at the type level, and the release itself now
 carries verifiable integrity evidence.
 
 ### Replay identity: absence no longer looks like a version
 
 - **breaking (behavioural): `DecideResponse.ruleset_version` is `str | None` and no longer defaults to `"unknown"`.** The engine reports an unresolved version as the literal string `"unknown"` (a rulebook call, or an artefact published before immutable versions); the SDK also *defaulted* to that string, so a caller writing an audit record got a plausible-looking version whether or not anything had been resolved. Every unresolved sentinel (`"unknown"`, `""`, `"none"`, `"null"`, `"n/a"`, case-insensitive) now normalises to `None` on `ruleset_version`, `content_digest`, `ruleset_id`, `engine_version`, `decision_id` and `inputs_hash`. Code reading `response.ruleset_version` gets `None` where it previously got `"unknown"`.
-- **feat: `content_digest` on `DecideResponse`, and `ruleset_version` + `content_digest` on `SchemaResponse`.** The resolved immutable identity aethis-core stamps on `/decide`, `/schema` and `/explain` (aethis-core#330).
+- **feat: `content_digest` on `DecideResponse`, and `ruleset_version` + `content_digest` on `SchemaResponse`.** The resolved immutable identity the engine stamps on `/decide`, `/schema` and `/explain`.
 - **feat: `ReplayIdentity` / `ContentIdentity` + `require_replay_identity()` / `require_content_identity()`.** These return a complete identity or raise `AethisReplayIdentityError` naming exactly which parts are unresolved — so recording an incomplete audit reference is an explicit act, not a default. The soft accessors `replay_identity` / `content_identity` return `None` instead of raising.
 
 ### Blocking errors cannot become a completed or positive result
@@ -146,9 +150,9 @@ carries verifiable integrity evidence.
 
 ## 0.10.0 (2026-07-21)
 
-- **feat: `usage()` + `client.rate_limit` — rate-limit budget + headers.** New `Aethis.usage()` / `AsyncAethis.usage()` return a `UsageResponse` (per-operation-class `used`/`limit`/`remaining`/`reset` over the rolling 24h window + a 7/30-day rolling summary) from `GET /api/v1/public/usage`. Every response's `X-RateLimit-*` headers are now parsed onto `client.rate_limit` (a `RateLimit` model: `operation_class`/`limit`/`remaining`/`reset`), so a consuming app can read its remaining budget — especially `generate` (the scarce LLM class) — without a separate call. New models `UsageResponse`, `ClassUsage`, `RollingUsage`, `RateLimit`, all exported. (epic aethis-workspace#552)
-- Requires aethis-core's `/usage` + `X-RateLimit-*` surface (epic #552 P2); the public release of this version is held until that is live on `api.aethis.ai`.
-- **ci: cut a GitHub Release on publish.** The `publish` workflow now creates a GitHub Release for each just-published tag, using that version's `CHANGELOG.md` section as the release notes, so the "watch → releases" subscribe channel stays current automatically. Idempotent (create-or-skip on an existing Release) and `--verify-tag` (never mints a synthetic tag). No package/runtime change. (epic aethis-workspace#526)
+- **feat: `usage()` + `client.rate_limit` — rate-limit budget + headers.** New `Aethis.usage()` / `AsyncAethis.usage()` return a `UsageResponse` (per-operation-class `used`/`limit`/`remaining`/`reset` over the rolling 24h window + a 7/30-day rolling summary) from `GET /api/v1/public/usage`. Every response's `X-RateLimit-*` headers are now parsed onto `client.rate_limit` (a `RateLimit` model: `operation_class`/`limit`/`remaining`/`reset`), so a consuming app can read its remaining budget — especially `generate` (the scarce LLM class) — without a separate call. New models `UsageResponse`, `ClassUsage`, `RollingUsage`, `RateLimit`, all exported.
+- Requires the engine's `/usage` + `X-RateLimit-*` surface; the public release of this version is held until that is live on `api.aethis.ai`.
+- **ci: cut a GitHub Release on publish.** The `publish` workflow now creates a GitHub Release for each just-published tag, using that version's `CHANGELOG.md` section as the release notes, so the "watch → releases" subscribe channel stays current automatically. Idempotent (create-or-skip on an existing Release) and `--verify-tag` (never mints a synthetic tag). No package/runtime change.
 
 ## 0.9.0 (2026-07-17)
 - **feat(models): `robot_hints` + `engine_version` on the rulebook schema; `engine_version` on the ruleset schema.** New `RulebookSchemaResponse` model (`rulebook_id`, `sections`, `fields`, `robot_hints`, `engine_version`) for `GET /api/v1/public/rulebooks/{id}/schema` — `robot_hints` is the rulebook's natural-language conversational-agent guidance keyed by beat (`general_context`, `preamble`, `session_start`, `postamble`, `session_end`, `stuck`), `None` for a rulebook authored before the field existed. `SchemaResponse` (ruleset schema) gains `engine_version: str | None = None` for parity, also back-compat (defaults `None` when the engine doesn't send it — true of the ruleset schema route today).
@@ -194,7 +198,7 @@ carries verifiable integrity evidence.
 - docs: link to the test-driven authoring guide on docs.aethis.ai and surface the publish-gate guarantee (rulesets cannot publish with a failing test) in the private-beta callout. Reference surface only — no code changes
 
 ## 0.4.3 (2026-05-06)
-- docs: remove positioning paragraph above Install — reference surface (per aethis.os/positioning/surface-types.md); the tagline is enough
+- docs: remove positioning paragraph above Install — reference surface; the tagline is enough
 
 ## 0.4.2 (2026-05-06)
 - docs: add private-beta callout for authoring endpoints (decision endpoints remain anonymous)
