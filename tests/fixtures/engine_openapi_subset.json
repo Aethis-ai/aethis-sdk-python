@@ -699,7 +699,7 @@
           "title": "Source Date"
         },
         "source_id": {
-          "description": "Stable opaque identifier of this reference within its published ruleset version (the authoring citation key, e.g. 'BNA1981#Schedule1/P1.1').",
+          "description": "Stable opaque identifier of this reference within its published ruleset version (the authoring citation key, e.g. 'ACT2000#Schedule1/P1.1').",
           "title": "Source Id",
           "type": "string"
         },

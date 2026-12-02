@@ -181,9 +181,11 @@ class TestFixturesNameOnlyPublicShowcases:
     capturing the schema verbatim carried that name into a public repo. The
     capture script now drops `examples` (they are illustrative, carry no
     structural information, and validation ignores them). This test is the
-    standing guard, stated as an allowlist: a captured fixture may name only
-    the public showcase rulesets below, and any `caller_ref` it carries must be
-    synthetic. It lists what is allowed, never what is forbidden.
+    standing guard. It checks exactly two things: identifier fields and
+    `aethis/<slug>` tokens in the fixtures name only the public showcase
+    rulesets below, and every `caller_ref` value is a synthetic one. It does
+    not inspect free text, such as a name appearing in a description; that is
+    covered by a separate scan outside this repository.
     """
 
     SHOWCASE_SLUGS = frozenset({"aethis/construction-all-risks", "aethis/uk-fsm"})
