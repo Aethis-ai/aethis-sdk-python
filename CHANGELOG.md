@@ -6,6 +6,10 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.14.6 (2026-12-22)
+
+- Test fixtures: the schema fixture now includes `state`, matching the current `/schema` response. No change to the SDK itself.
+
 ## 0.14.5 (2026-12-02)
 
 - Changelog wording only. No change to behaviour.

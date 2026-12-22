@@ -109,6 +109,7 @@ def make_schema_response(**overrides: Any) -> dict[str, Any]:
         "name": "Test Ruleset",
         "slug": "aethis/test-ruleset",
         "ruleset_version": "v1",
+        "state": "live",
         "content_digest": "sha256:" + "cd" * 32,
         "fields": [
             _schema_field("age", "integer", "Age of applicant", "How old are you?"),
