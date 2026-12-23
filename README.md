@@ -25,7 +25,11 @@ Authoring is in private beta. The CLI ([aethis-cli](https://pypi.org/project/aet
 from aethis_sdk import Aethis, AethisAuthError
 
 with Aethis() as client:                       # evaluation — no key
-    client.decide("aethis/construction-all-risks", {...})
+    response = client.decide(
+        "aethis/concessionary-travel-pass",
+        {"travel.applicant.is_uk_resident": False},
+    )
+    print(response.decision)                   # "not_eligible"
     try:
         client.whoami()                        # authoring — needs an invite
     except AethisAuthError as err:

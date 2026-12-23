@@ -12,10 +12,14 @@ The first release on PyPI since 0.13.0. It includes everything listed under
 0.14.0 to 0.14.6 below. The one change to the SDK's behaviour is in 0.14.0:
 decisions, schemas and sessions now expose pending human review
 (`pending_reviews`, `undetermined_reason`, `decision_content_identity`,
-`review_points`).
+`review_points`). A pending review never counts as a final decision: a response
+that reports `eligible` or `not_eligible` beside pending reviews raises
+`AethisContractViolation`.
 
 ### Fixed
 
+- README: the first sample runs. It passed a literal `{...}` as the field values
+  and raised `TypeError`.
 - README: `get_source` needs an API key. It was listed with the calls that do
   not, and returns 401 without one.
 - README: the session example converts yes/no answers to booleans. Sending the

@@ -21,7 +21,7 @@ import pytest
 
 from aethis_sdk import Aethis, AethisAuthError, AethisPermissionError, AsyncAethis
 from aethis_sdk.errors import BOUNDARY_AUTHORING, BOUNDARY_EVALUATION, DEVELOPER_ACCESS_URL
-from tests.conftest import wire_record
+from tests.conftest import make_decide_response, wire_record
 
 CAPTURED_401 = wire_record("unauthenticated_401")
 
@@ -173,6 +173,21 @@ class TestKeyRequiredSubpathsAreNotClaimedByThePrefix:
         no_key, key_required = api_key.split("**Required")
         assert "/source" not in no_key
         assert "/source" in key_required
+
+    def test_the_first_readme_sample_runs(self, monkeypatch, capsys) -> None:
+        """Runs the sample as printed; only the network is replaced."""
+
+        def respond(request: httpx.Request) -> httpx.Response:
+            if request.url.path.endswith("/decide"):
+                return httpx.Response(200, json=make_decide_response(decision="not_eligible", next_question=None))
+            return httpx.Response(401, json=CAPTURED_401["body"])
+
+        transport = httpx.MockTransport(respond)
+        monkeypatch.setattr("aethis_sdk.Aethis", lambda: Aethis(base_url="http://test", transport=transport))
+        readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+        sample = readme.split("```python\n", 1)[1].split("```", 1)[0]
+        exec(sample, {})
+        assert capsys.readouterr().out.split() == ["not_eligible", "authoring"]
 
     def test_its_sibling_read_paths_are_still_evaluation(self) -> None:
         """The tightening must not sweep the genuinely anonymous paths with it."""
