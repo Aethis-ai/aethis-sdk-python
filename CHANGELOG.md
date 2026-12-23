@@ -6,6 +6,32 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+## 0.14.7 (2026-12-23)
+
+The first release on PyPI since 0.13.0. It includes everything listed under
+0.14.0 to 0.14.6 below. The one change to the SDK's behaviour is in 0.14.0:
+decisions, schemas and sessions now expose pending human review
+(`pending_reviews`, `undetermined_reason`, `decision_content_identity`,
+`review_points`). A pending review never counts as a final decision: a response
+that reports `eligible` or `not_eligible` beside pending reviews raises
+`AethisContractViolation`.
+
+### Fixed
+
+- README: the first sample runs. It passed a literal `{...}` as the field values
+  and raised `TypeError`.
+- README: `get_source` needs an API key. It was listed with the calls that do
+  not, and returns 401 without one.
+- README: the session example converts yes/no answers to booleans. Sending the
+  typed text made the API reject the answer.
+- README: "Verifying a release" says where `integrity.json` is and which checks
+  run where.
+
+### Changed
+
+- The README and `examples/oneshot.py` use `aethis/concessionary-travel-pass`, a
+  small example written from an invented Act.
+
 ## 0.14.6 (2026-12-22)
 
 - Test fixtures: the schema fixture now includes `state`, matching the current `/schema` response. No change to the SDK itself.

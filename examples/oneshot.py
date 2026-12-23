@@ -25,14 +25,15 @@ from aethis_sdk import Aethis, AethisReplayIdentityError
 def main() -> int:
     # Optional: only needed for the invite-only authoring surface.
     api_key = os.environ.get("AETHIS_API_KEY")
-    ruleset_id = os.environ.get("AETHIS_RULESET_ID", "aethis/uk-fsm/child-eligibility")
+    ruleset_id = os.environ.get("AETHIS_RULESET_ID", "aethis/concessionary-travel-pass")
 
     with Aethis(api_key=api_key) as client:
         response = client.decide(
             ruleset_id=ruleset_id,
             field_values={
-                "child.age": 10,
-                "child.school_type": "state_funded",
+                "travel.applicant.is_uk_resident": True,
+                "travel.applicant.date_of_birth": "1950-01-01",
+                "travel.application.date": "2026-12-23",
             },
         )
 
