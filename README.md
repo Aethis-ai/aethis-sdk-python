@@ -16,10 +16,10 @@ same thing in the error message if you cross it.
 | | **Evaluation** | **Authoring** |
 |---|---|---|
 | **Key** | None. `Aethis()` works anonymously. | Invite-only API key. |
-| **What** | `decide` on a public ruleset, `list_rulesets`, `get_schema`, `get_graph`, `get_explanation` / `explain`, `get_source`. | Publishing rulesets, project endpoints, rulebook decide + rulebook schema, `whoami`. |
+| **What** | `decide` on a public ruleset, `list_rulesets`, `get_schema`, `get_graph`, `get_explanation` / `explain`. | Publishing rulesets, project endpoints, rulebook decide + rulebook schema, `whoami`, `get_source`. |
 | **If you get it wrong** | — | HTTP 401/403 → `AethisAuthError` / `AethisPermissionError` with `.boundary == "authoring"` and the access-request link in the message. |
 
-Authoring is in private beta. The CLI ([aethis-cli](https://pypi.org/project/aethis-cli/)) is the supported authoring path during the beta — see [docs.aethis.ai/recipes/author-a-rule](https://docs.aethis.ai/recipes/author-a-rule) for the test-driven workflow (rulesets cannot publish with a failing test). Request access at [aethis.ai/developer-access](https://aethis.ai/developer-access).
+Authoring is in private beta. The CLI ([aethis-cli](https://pypi.org/project/aethis-cli/)) is the supported authoring path during the beta — see [docs.aethis.ai/recipes/author-a-rule](https://docs.aethis.ai/recipes/author-a-rule) for the test-driven workflow. Request access at [aethis.ai/developer-access](https://aethis.ai/developer-access).
 
 ```python
 from aethis_sdk import Aethis, AethisAuthError
@@ -45,7 +45,7 @@ Python 3.11+. Requires `httpx` and `pydantic`. SDK v0.5.0+ ships the composed-ru
 
 ## Quickstart
 
-Examples below target `aethis/uk-fsm/child-eligibility` — a live public ruleset (UK Free School Meals, child-eligibility section). Browse all live rulesets with `curl https://api.aethis.ai/api/v1/public/rulesets`.
+Examples below target `aethis/concessionary-travel-pass`, a live public ruleset. It is a small teaching example written from an invented Act, not real law. Browse all live rulesets with `curl https://api.aethis.ai/api/v1/public/rulesets`.
 
 Single-ruleset decision endpoints are anonymous on public rulesets — `Aethis()` works with no key. Composed-rulebook decisions (`decide_rulebook`) and authoring endpoints require an API key. Pass `api_key="ak_live_..."` to `Aethis(...)` for those paths.
 
@@ -56,10 +56,11 @@ from aethis_sdk import Aethis
 
 with Aethis() as client:
     response = client.decide(
-        ruleset_id="aethis/uk-fsm/child-eligibility",
+        ruleset_id="aethis/concessionary-travel-pass",
         field_values={
-            "child.age": 10,
-            "child.school_type": "state_funded",
+            "travel.applicant.is_uk_resident": True,
+            "travel.applicant.date_of_birth": "1950-01-01",   # dates as ISO text
+            "travel.application.date": "2026-12-23",
         },
     )
     if response.has_blocking_errors:
@@ -71,7 +72,7 @@ with Aethis() as client:
     print(response.is_terminal)     # True only for a clean, unblocked verdict
     print(response.inputs_hash)     # canonical SHA-256 fingerprint of the input set
     print(response.decision_id)     # per-call audit identifier
-    print(response.engine_version)  # e.g. "aethis-core@0.48.0"
+    print(response.engine_version)  # "aethis-core@<version>"
 ```
 
 ### Blocking input errors
@@ -130,8 +131,12 @@ from aethis_sdk import AsyncAethis
 async def main():
     async with AsyncAethis() as client:
         response = await client.decide(
-            ruleset_id="aethis/uk-fsm/child-eligibility",
-            field_values={"child.age": 10, "child.school_type": "state_funded"},
+            ruleset_id="aethis/concessionary-travel-pass",
+            field_values={
+                "travel.applicant.is_uk_resident": True,
+                "travel.applicant.date_of_birth": "1950-01-01",
+                "travel.application.date": "2026-12-23",
+            },
         )
         print(response.decision)
 
@@ -140,30 +145,18 @@ asyncio.run(main())
 
 ### Composed rulebook (requires API key — v0.5.0+)
 
-A Rulebook composes multiple rulesets via an `outcome_logic` expression — e.g. UK FSM's `child_eligibility AND (household_criteria OR universal_infant)`. Hit the whole-form decision with `decide_rulebook`:
+A Rulebook composes multiple rulesets via an `outcome_logic` expression, for example `section_a AND (section_b OR section_c)`. Get the whole-form decision with `decide_rulebook`. The slug and field below are placeholders; use a rulebook your key can read:
 
 ```python
 from aethis_sdk import Aethis
 
 with Aethis(api_key="ak_live_...") as client:
     response = client.decide_rulebook(
-        rulebook_id="aethis/uk-fsm",
-        field_values={
-            "child.age": 10, "child.year_group": "year_6",
-            "child.school_type": "state_funded",
-            "household.receives_universal_credit": True,
-            "household.annual_net_earnings": 5000,
-            "household.receives_income_support": False,
-            "household.receives_income_based_jsa": False,
-            "household.receives_income_related_esa": False,
-            "household.receives_child_tax_credit_only": False,
-            "household.receives_nass_support": False,
-            "child.is_looked_after": False,
-            "child.is_care_leaver": False,
-        },
+        rulebook_id="your-org/your-rulebook",
+        field_values={"applicant.age": 35},
     )
-    print(response.decision)      # "eligible"
-    print(response.rulebook_id)   # "rb_kzZ_td0tbKW_OLRB" (slug resolved)
+    print(response.decision)      # "eligible" | "not_eligible" | "undetermined"
+    print(response.rulebook_id)   # "rb_..." (the slug, resolved)
 ```
 
 Rulebook decide is **always** scope-gated by the engine — anonymous callers get HTTP 401, regardless of rulebook visibility. The `decide_rulebook` method and the `rulebook_id` field on `DecideResponse` ship in SDK v0.5.0. `AsyncAethis.decide_rulebook(...)` is the async equivalent.
@@ -175,12 +168,12 @@ Accumulate answers locally and query the API only when needed. Cached until an a
 ```python
 from aethis_sdk import Aethis, SyncDecisionSession
 
-RULESET_ID = "aethis/uk-fsm/child-eligibility"
+RULESET_ID = "aethis/concessionary-travel-pass"
 
 with Aethis() as client:
     schema = client.get_schema(RULESET_ID)
     session = SyncDecisionSession(RULESET_ID, client, schema)
-    session.answer("child.school_type", "state_funded")
+    session.answer("travel.application.date", "2026-12-23")
 
     while True:
         status = session.status()
@@ -193,10 +186,13 @@ with Aethis() as client:
             # why (e.g. "exhausted", or "awaiting_review" when only a
             # reviewer can move it). It is None on older engines.
             break
-        answer = input(f"{status.next_question.question} ")
-        session.answer(status.next_question.field_id, answer)
+        question = status.next_question
+        answer = input(f"{question.question} ")
+        if question.field_type == "bool":      # send typed values, not "yes"
+            answer = answer.strip().lower() in ("y", "yes", "true")
+        session.answer(question.field_id, answer)
 
-    print("Eligible:", session.is_eligible())
+    print("Decision:", session.status().decision)
 ```
 
 **Loop on `status()`, not on `next_question()`.** `next_question()` returns
@@ -225,7 +221,7 @@ it is `None` on older engines. Match pending entries to the schema's
 decided. `status.raise_if_blocked()` turns the blocked row into an exception if
 you would rather not branch.
 
-Note: `input()` returns a string. For non-string fields (int / bool / enum) coerce the answer before calling `session.answer()` — the API expects the typed value.
+Note: `input()` returns a string. For bool and int fields, convert the answer before calling `session.answer()`, because the API expects the typed value. Dates are ISO text (`"2026-12-23"`) and enum values are strings.
 
 ### Source provenance
 
@@ -300,7 +296,7 @@ Use `AsyncAethis` for the same HTTP-client methods with `await`.
 
 ## Configuration
 
-- `api_key` — **not needed** for evaluation endpoints (`/decide` on a public ruleset, `/rulesets`, `/schema`, `/explain`, `/source`) during the developer beta. **Required, and invite-only**, for authoring endpoints (publishing rulesets, project and rulebook endpoints). Request access at [aethis.ai/developer-access](https://aethis.ai/developer-access).
+- `api_key` — **not needed** for evaluation endpoints (`/decide` on a public ruleset, `/rulesets`, `/schema`, `/graph`, `/explain`) during the developer beta. **Required, and invite-only**, for authoring endpoints (publishing rulesets, project and rulebook endpoints, `/source`). Request access at [aethis.ai/developer-access](https://aethis.ai/developer-access).
 - `base_url` — defaults to `https://api.aethis.ai`. HTTP is only permitted for `localhost` / `127.0.0.1` or when passing a test `transport`.
 - `timeout` — per-request, seconds. Defaults to 5.
 - `iam_token` — optional bearer token for Cloud Run service-to-service auth.
@@ -315,18 +311,22 @@ for the full authoring workflow.
 
 ## Verifying a release
 
-Each published version records the exact bytes it shipped and the commit they
-were built from, so you can check that what PyPI serves is what was released:
+Each release run records the exact bytes it shipped and the commit they were
+built from. To check that PyPI serves those bytes, clone this repository, check
+out the release tag, download the `integrity` artifact from that tag's
+"Publish to PyPI" run on GitHub Actions, and run:
 
 ```bash
 uv run python scripts/release_integrity.py --expect integrity.json --verify-registry
 ```
 
-`integrity.json` (attached to the release run) maps `(package, version)` to each
-distribution's sha256 and to the source commit. The same release runs a hermetic
-install check — temporary `HOME`, no keys in the environment, empty cache,
-registry-only download — across the supported Python / OS / architecture matrix,
-plus a poisoned-artefact control that must fail.
+`integrity.json` maps `(package, version)` to each distribution's sha256 and to
+the source commit. GitHub needs you to be signed in to download run artifacts,
+and deletes them after a retention period. The release run also installs the
+package from PyPI in a clean environment: temporary `HOME`, no keys, empty
+cache. CI runs that install check on the built package across the supported
+Python / OS / architecture matrix, with a poisoned-artefact control that must
+fail.
 
 ## Links
 

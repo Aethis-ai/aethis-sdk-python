@@ -14,6 +14,8 @@ the real one, captured anonymously from the deployed engine.
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import httpx
 import pytest
 
@@ -160,6 +162,17 @@ class TestKeyRequiredSubpathsAreNotClaimedByThePrefix:
             with pytest.raises(AethisAuthError) as exc:
                 await c.get_source("aethis/construction-all-risks")
         assert exc.value.boundary == BOUNDARY_AUTHORING
+
+    def test_readme_lists_get_source_as_key_required(self) -> None:
+        readme = (Path(__file__).parent.parent / "README.md").read_text(encoding="utf-8")
+        row = next(line for line in readme.splitlines() if line.startswith("| **What** |"))
+        _, _, evaluation, authoring, _ = row.split("|")
+        assert "get_source" not in evaluation
+        assert "get_source" in authoring
+        api_key = next(line for line in readme.splitlines() if line.startswith("- `api_key`"))
+        no_key, key_required = api_key.split("**Required")
+        assert "/source" not in no_key
+        assert "/source" in key_required
 
     def test_its_sibling_read_paths_are_still_evaluation(self) -> None:
         """The tightening must not sweep the genuinely anonymous paths with it."""
