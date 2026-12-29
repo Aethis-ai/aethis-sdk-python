@@ -6,6 +6,11 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Changed
+
+- The release workflow reads its post-publish notification address from a
+  repository secret. The package is unchanged.
+
 ## 0.14.7 (2026-12-23)
 
 The first release on PyPI since 0.13.0. It includes everything listed under
