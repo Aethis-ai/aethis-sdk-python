@@ -10,6 +10,7 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - The release workflow reads its post-publish notification address from a
   repository secret. The package is unchanged.
+- Removed an unused pull request review workflow. The package is unchanged.
 
 ## 0.14.7 (2026-12-23)
 
