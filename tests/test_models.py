@@ -649,3 +649,50 @@ class TestSchemaFieldAuthoredMetadata:
         field = SchemaResponse.model_validate(payload).fields[0]
         assert field.enum_labels == {}
         assert field.enum_labels is not None
+
+
+class TestSchemaFieldKeepsEveryEmittedKey:
+    """``SchemaField`` must not discard anything ``/schema`` sends (#36)."""
+
+    EMITTED = {
+        "field_id": "child.school_type",
+        "field_type": "enum",
+        "label": "School type",
+        "weight": 7,
+        "notes": [{"note_text": "Why we ask.", "source": "Guide", "metadata": {"type": "why"}}],
+        "x_ui_widget": "free_text",
+        "options_by": {"field": "child.region", "map": {"north": ["state_funded"]}},
+        "elicitation_owner": "caseworker",
+        "injection_source": "records",
+        "injection_phase": "intake",
+        "recoverable_from": ["school_letter"],
+        "section_id": "schooling",
+    }
+
+    def test_typed_keys_round_trip_on_both_schema_responses(self):
+        for model, identity in (
+            (SchemaResponse, {"ruleset_id": "rs_x"}),
+            (RulebookSchemaResponse, {"rulebook_id": "rb_x"}),
+        ):
+            field = model.model_validate({**identity, "fields": [self.EMITTED]}).fields[0]
+            assert set(self.EMITTED) <= set(type(field).model_fields)
+            assert field.notes == [FieldNote(**self.EMITTED["notes"][0])]
+            dumped = field.model_dump()
+            assert {key: dumped[key] for key in self.EMITTED} == self.EMITTED
+
+    def test_older_engine_omitting_the_keys_reads_as_unknown(self):
+        """No key is defaulted to a value the engine never sent."""
+        payload = {"ruleset_id": "rs_x", "fields": [{"field_id": "a", "field_type": "integer"}]}
+        field = SchemaResponse.model_validate(payload).fields[0]
+        assert field.notes == []
+        for key in set(self.EMITTED) - {"field_id", "field_type", "notes"}:
+            assert getattr(field, key) is None
+
+    def test_a_key_without_a_typed_field_is_kept(self):
+        payload = {
+            "rulebook_id": "rb_x",
+            "fields": [{"field_id": "a", "field_type": "string", "added_later": {"x": 1}}],
+        }
+        field = RulebookSchemaResponse.model_validate(payload).fields[0]
+        assert field.model_extra == {"added_later": {"x": 1}}
+        assert field.model_dump()["added_later"] == {"x": 1}

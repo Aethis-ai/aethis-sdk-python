@@ -6,6 +6,14 @@ project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## Unreleased
 
+### Fixed
+
+- `SchemaField` no longer discards keys sent by the `/schema` routes. It now
+  types `label`, `weight`, `notes`, `x_ui_widget`, `options_by`,
+  `elicitation_owner`, `injection_source`, `injection_phase`,
+  `recoverable_from` and `section_id`, and keeps any other key in
+  `model_extra`. `model_dump()` of a schema field includes these.
+
 ### Changed
 
 - The release workflow reads its post-publish notification address from a
