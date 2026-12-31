@@ -557,7 +557,17 @@ class SchemaField(BaseModel):
     an engine predating them and against a field whose author declared
     neither — the two are indistinguishable here, so treat ``None`` as "render
     the slug", never as "the engine is old".
+
+    ``elicitation_owner`` says who may supply the fact and
+    ``recoverable_from`` what evidence could supply it instead of asking. As
+    with every optional key here, ``None`` means the response did not carry a
+    value; nothing is filled in on the engine's behalf.
+
+    Keys without a typed attribute, including those a route sends only for
+    some fields, are kept as extras: read them from ``model_extra``.
     """
+
+    model_config = ConfigDict(extra="allow")
 
     field_id: str
     field_type: str
@@ -566,6 +576,19 @@ class SchemaField(BaseModel):
     enum_values: list[str] | None = None
     enum_labels: dict[str, str] | None = None
     canonical_field: str | None = None
+    label: str | None = None
+    weight: int | None = None
+    notes: list[FieldNote] = Field(default_factory=list)
+    x_ui_widget: str | None = None
+    # ``{"field": ..., "map": {...}}``: how another field's value narrows the
+    # offered members. Carried as sent.
+    options_by: dict[str, Any] | None = None
+    elicitation_owner: str | None = None
+    injection_source: str | None = None
+    injection_phase: str | None = None
+    recoverable_from: list[str] | None = None
+    # Rulebook schema only.
+    section_id: str | None = None
 
 
 class SchemaResponse(BaseModel):
